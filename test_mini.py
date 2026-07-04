@@ -1,0 +1,61 @@
+# -*- coding: utf-8 -*-
+import sys
+sys.path.insert(0, r"C:\\Users\\17839\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python")
+from docx import Document
+from docx.shared import Pt, Cm, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.oxml.ns import qn, nsdecls
+from docx.oxml import parse_xml
+
+doc = Document()
+for section in doc.sections:
+    section.top_margin = Cm(2.54)
+    section.bottom_margin = Cm(2.54)
+    section.left_margin = Cm(3.17)
+    section.right_margin = Cm(3.17)
+
+style = doc.styles["Normal"]
+style.font.name = "SimSun"
+style.font.size = Pt(12)
+style.element.rPr.rFonts.set(qn("w:eastAsia"), "SimSun")
+style.paragraph_format.line_spacing = 1.5
+
+def sc(cell, color):
+    cell._tc.get_or_add_tcPr().append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="{color}"/>))
+
+def sf(run, name="SimSun", size=12, bold=False):
+    run.font.name = name
+    run.font.bold = bold
+    run.element.rPr.rFonts.set(qn("w:eastAsia"), name)
+    run.font.size = Pt(size)
+
+def ap(text, name="SimSun", size=12, bold=False, align=None, before=0, after=0, ls=1.5):
+    p = doc.add_paragraph()
+    r = p.add_run(text)
+    sf(r, name, size, bold)
+    if align is not None:
+        p.alignment = align
+    p.paragraph_format.space_before = Pt(before)
+    p.paragraph_format.space_after = Pt(after)
+    p.paragraph_format.line_spacing = ls
+    return p
+
+def heading(text, level=1):
+    sz = 14 if level == 1 else 12
+    return ap(text, "SimHei", sz, True, before=12, after=6)
+
+def bullet(text, indent_cm=1.0):
+    p = doc.add_paragraph()
+    r = p.add_run(text)
+    sf(r, "SimSun", 12)
+    p.paragraph_format.line_spacing = 1.5
+    p.paragraph_format.left_indent = Cm(indent_cm)
+    return p
+
+print("OK started")
+for _ in range(4):
+    ap("")
+ap("TEST", "SimHei", 26, True, WD_ALIGN_PARAGRAPH.CENTER)
+doc.save(r"B:\\Github_File\\vocab-estimator-main\\test2.docx")
+print("OK saved")
